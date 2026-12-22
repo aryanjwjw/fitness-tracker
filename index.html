@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARYAN FITNESS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101010;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+h1{color:#a3ff12;margin-bottom:5px}
+.sub{color:#999}
+.card{
+ background:#1d1d1d;padding:18px;
+ border-radius:16px;margin:15px 0;
+ border:1px solid #303030;
+}
+button{
+ background:#a3ff12;color:#111;border:0;
+ padding:12px 16px;border-radius:9px;
+ font-weight:bold;margin:5px 3px;
+}
+input,select{
+ width:100%;padding:13px;margin:7px 0;
+ background:#292929;color:white;
+ border:1px solid #444;border-radius:8px;
+}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{flex:1}
+h2{font-size:19px}
+.stat{display:flex;justify-content:space-between;
+ margin:12px 0;color:#ddd}
+.item{background:#292929;padding:12px;
+ margin:8px 0;border-radius:9px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+
+<h1>ARYAN FITNESS 💪</h1>
+<p class="sub">YOUR PERSONAL FITNESS TRACKER</p>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('workout')">Workout</button>
+<button onclick="show('diet')">Diet</button>
+<button onclick="show('history')">History</button>
+</nav>
+
+<section id="home">
+<div class="card">
+<h2>Today's Overview</h2>
+<div class="stat">Exercises <b id="total">0</b></div>
+<div class="stat">Calories <b id="cal">0 kcal</b></div>
+<div class="stat">Protein <b id="pro">0 g</b></div>
+</div>
+<div class="card">
+<h2>Welcome Back!</h2>
+<p>Track your workout. Track your food. Track your progress.</p>
+</div>
+</section>
+
+<section id="workout" style="display:none">
+<div class="card">
+<h2>🏋️ Add Workout</h2>
+<input id="exercise" placeholder="Exercise name">
+<input id="weight" type="number" placeholder="Weight (kg)">
+<input id="sets" type="number" placeholder="Sets">
+<input id="reps" type="number" placeholder="Reps">
+<button onclick="addWorkout()">Save Workout</button>
+</div>
+<div class="card">
+<h2>Workout Records</h2>
+<div id="workouts"></div>
+</div>
+</section>
+
+<section id="diet" style="display:none">
+<div class="card">
+<h2>🥗 Add Food</h2>
+<input id="food" placeholder="Food name">
+<input id="calories" type="number" placeholder="Calories (kcal)">
+<input id="protein" type="number" placeholder="Protein (g)">
+<select id="meal">
+<option>Breakfast</option>
+<option>Lunch</option>
+<option>Snacks</option>
+<option>Dinner</option>
+</select>
+<button onclick="addFood()">Save Food</button>
+</div>
+<div class="card">
+<h2>Today's Diet</h2>
+<div id="foods"></div>
+</div>
+</section>
+
+<section id="history" style="display:none">
+<div class="card">
+<h2>📊 All Workout History</h2>
+<div id="allworkouts"></div>
+</div>
+<div class="card">
+<h2>🥗 All Diet History</h2>
+<div id="allfoods"></div>
+</div>
+</section>
+
+<script>
+let workouts=JSON.parse(localStorage.getItem('workouts')||'[]');
+let foods=JSON.parse(localStorage.getItem('foods')||'[]');
+
+function save(){
+localStorage.setItem('workouts',JSON.stringify(workouts));
+localStorage.setItem('foods',JSON.stringify(foods));
+update();
+}
+
+function show(page){
+['home','workout','diet','history'].forEach(x=>{
+document.getElementById(x).style.display=
+x===page?'block':'none';
+});
+update();
+}
+
+function addWorkout(){
+let e=document.getElementById('exercise').value.trim();
+let w=Number(document.getElementById('weight').value);
+let s=Number(document.getElementById('sets').value);
+let r=Number(document.getElementById('reps').value);
+if(!e||!s||!r||w<0)return alert('Enter workout details');
+workouts.push({e,w,s,r,date:new Date().toLocaleDateString()});
+save();
+['exercise','weight','sets','reps'].forEach(x=>document.getElementById(x).value='');
+alert('Workout saved!');
+}
+
+function addFood(){
+let f=document.getElementById('food').value.trim();
+let c=Number(document.getElementById('calories').value);
+let p=Number(document.getElementById('protein').value);
+let m=document.getElementById('meal').value;
+if(!f||c<0||p<0)return alert('Enter food details');
+foods.push({f,c,p,m,date:new Date().toLocaleDateString()});
+save();
+['food','calories','protein'].forEach(x=>document.getElementById(x).value='');
+alert('Food saved!');
+}
+
+function removeItem(type,i){
+if(!confirm('Delete this record?'))return;
+if(type==='w')workouts.splice(i,1);
+else foods.splice(i,1);
+save();
+}
+
+function update(){
+let today=new Date().toLocaleDateString();
+let tw=workouts.filter(x=>x.date===today);
+let tf=foods.filter(x=>x.date===today);
+document.getElementById('total').textContent=tw.length;
+document.getElementById('cal').textContent=tf.reduce((a,x)=>a+x.c,0)+' kcal';
+document.getElementById('pro').textContent=tf.reduce((a,x)=>a+x.p,0)+' g';
+
+document.getElementById('workouts').innerHTML=
+tw.map(x=>`<div class="item">${x.e}<br><small>${x.w} kg | ${x.s} sets × ${x.r} reps</small></div>`).join('')||'No workouts yet';
+
+document.getElementById('foods').innerHTML=
+tf.map(x=>`<div class="item">${x.f} (${x.m})<br><small>${x.c} kcal | ${x.p} g protein</small></div>`).join('')||'No food added yet';
+
+document.getElementById('allworkouts').innerHTML=
+workouts.map((x,i)=>`<div class="item">${x.e} — ${x.w} kg<br><small>${x.date} | ${x.s} sets × ${x.r} reps</small><br><button onclick="removeItem('w',${i})">Delete</button></div>`).join('')||'No history';
+
+document.getElementById('allfoods').innerHTML=
+foods.map((x,i)=>`<div class="item">${x.f} — ${x.p} g protein<br><small>${x.date} | ${x.c} kcal</small><br><button onclick="removeItem('f',${i})">Delete</button></div>`).join('')||'No history';
+}
+update();
+</script>
+</body>
+</html>
