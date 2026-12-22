@@ -5,5 +5,13 @@
   "scope": "/fitness-tracker/",
   "display": "standalone",
   "background_color": "#0b0f17",
-  "theme_color": "#0b0f17"
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "/fitness-tracker/crossfit.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
 }
+
